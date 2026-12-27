@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>多通貨・架空通貨 残高管理アプリ | World Ledger</title>
+  <title>World Ledger — 人物・多通貨・架空通貨 残高管理</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
@@ -28,30 +28,35 @@
 
   <!-- ==================== ヘッダー ==================== -->
   <header class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <!-- ロゴ・タイトル -->
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shadow-sm shrink-0">
-          <!-- Coins / Ledger Icon -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
           </svg>
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">World Ledger</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block">多通貨・架空通貨対応 残高管理アプリ</p>
+          <p class="text-[11px] text-slate-500 hidden sm:block">人物・多通貨・架空通貨 残高管理</p>
         </div>
       </div>
 
       <!-- コントロール群 -->
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <!-- 基準通貨セレクター -->
         <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200">
-          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">基準通貨:</span>
-          <select id="header-base-currency" class="bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none cursor-pointer">
-            <!-- JSで描画 -->
-          </select>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">基準:</span>
+          <select id="header-base-currency" class="bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"></select>
         </div>
+
+        <!-- 人物管理ボタン -->
+        <button id="btn-open-owner-modal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl hover:bg-indigo-100 active:scale-[0.98] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+          </svg>
+          <span>人物管理</span>
+        </button>
 
         <!-- 通貨管理ボタン -->
         <button id="btn-open-currency-modal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 active:scale-[0.98] transition">
@@ -61,31 +66,45 @@
           <span>通貨管理</span>
         </button>
 
-        <!-- データ管理・サンプル読込ボタン -->
+        <!-- サンプル・データ管理ボタン -->
         <button id="btn-open-data-modal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 active:scale-[0.98] transition">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
           </svg>
-          <span>サンプル・データ管理</span>
+          <span class="hidden sm:inline">サンプル・データ</span>
+          <span class="sm:hidden">データ</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ==================== メインコンテンツ ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+
+    <!-- 0. 表示対象（人物フィルタ）バー -->
+    <section class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">表示対象</span>
+          <span id="active-owner-role" class="text-xs text-slate-400">すべての人物・組織</span>
+        </div>
+        <div id="owner-filter-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <!-- JSで人物タブを描画 -->
+        </div>
+      </div>
+    </section>
 
     <!-- 1. ダッシュボード（上部サマリー） -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- 総資産カード（基準通貨換算） -->
       <div class="lg:col-span-6 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between relative overflow-hidden">
         <div class="absolute -right-8 -top-8 w-40 h-40 bg-amber-400/10 rounded-full pointer-events-none"></div>
-        <div class="absolute right-8 -bottom-10 w-28 h-28 bg-emerald-400/10 rounded-full pointer-events-none"></div>
+        <div class="absolute right-8 -bottom-10 w-28 h-28 bg-indigo-400/10 rounded-full pointer-events-none"></div>
 
         <div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-medium uppercase tracking-wider text-slate-300">
-              総資産（<span id="summary-base-name">基準通貨</span>換算）
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-medium text-slate-300">
+              <span id="summary-scope-label" class="font-bold text-amber-300">全員</span>の総資産（<span id="summary-base-name">基準通貨</span>換算）
             </span>
             <span id="current-month-badge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-200 font-medium"></span>
           </div>
@@ -95,9 +114,7 @@
         <!-- 通貨ごとの合計残高バッジ一覧 -->
         <div class="mt-5 pt-4 border-t border-white/10">
           <div class="text-[11px] text-slate-400 mb-2">通貨別の保有残高合計</div>
-          <div id="currency-totals-badges" class="flex flex-wrap gap-2">
-            <!-- JSで動的に描画 -->
-          </div>
+          <div id="currency-totals-badges" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
@@ -114,7 +131,7 @@
             </span>
           </div>
           <div id="month-income" class="mt-3 text-xl sm:text-2xl font-bold text-emerald-600 tabular-nums break-all">¥0</div>
-          <p class="mt-1 text-[11px] text-slate-400">基準通貨換算</p>
+          <p id="month-income-sub" class="mt-1 text-[11px] text-slate-400">基準通貨換算</p>
         </div>
 
         <!-- 今月の支出 -->
@@ -128,7 +145,7 @@
             </span>
           </div>
           <div id="month-expense" class="mt-3 text-xl sm:text-2xl font-bold text-rose-600 tabular-nums break-all">¥0</div>
-          <p class="mt-1 text-[11px] text-slate-400">基準通貨換算</p>
+          <p id="month-expense-sub" class="mt-1 text-[11px] text-slate-400">基準通貨換算</p>
         </div>
 
         <!-- 今月の収支差額 -->
@@ -152,7 +169,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h2 class="text-base font-bold text-slate-900">口座・ウォレット一覧</h2>
-          <p class="text-xs text-slate-500">キャラクター別・組織別・通貨別にウォレットを管理できます</p>
+          <p id="accounts-section-desc" class="text-xs text-slate-500">人物（オーナー）と通貨ごとに口座を管理できます</p>
         </div>
         <button id="btn-open-account-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800 active:scale-[0.98] transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -161,19 +178,20 @@
           口座を追加
         </button>
       </div>
-      <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <!-- JSで口座カードを動的に描画 -->
+      <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div id="accounts-empty-state" class="hidden py-8 text-center text-sm text-slate-400">
+        この人物の口座がまだありません。「口座を追加」から作成してください。
       </div>
     </section>
 
     <!-- 3. 登録フォーム & グラフ可視化 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-      <!-- 入出金・両替（異通貨振替）登録フォーム -->
+      <!-- 入出金・振替・人物間送金フォーム -->
       <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
-        <h2 class="text-base font-bold text-slate-900 mb-4">取引・両替を登録</h2>
+        <h2 class="text-base font-bold text-slate-900 mb-4">収支・送金を記録</h2>
 
-        <!-- 種別タブ（支出 / 収入 / 振替・両替） -->
+        <!-- 種別タブ（支出 / 収入 / 振替・送金） -->
         <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl mb-5" role="tablist">
           <button type="button" data-tx-type="expense" class="tx-tab py-2 text-sm font-semibold rounded-lg transition bg-white text-rose-600 shadow-sm">
             支出
@@ -182,20 +200,23 @@
             収入
           </button>
           <button type="button" data-tx-type="transfer" class="tx-tab py-2 text-sm font-semibold rounded-lg transition text-slate-600 hover:text-slate-900">
-            振替・両替
+            振替・送金
           </button>
         </div>
 
         <form id="transaction-form" class="space-y-4">
-          <!-- 対象口座（振替時は振替元・振替先） -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div id="account-from-wrapper" class="sm:col-span-2">
+          <!-- 対象口座（振替・送金時は出金元・入金先） -->
+          <div class="space-y-3">
+            <div>
               <label id="label-tx-account" for="tx-account" class="block text-xs font-semibold text-slate-600 mb-1.5">支出元口座</label>
               <select id="tx-account" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition"></select>
             </div>
             <div id="account-to-wrapper" class="hidden">
-              <label for="tx-to-account" class="block text-xs font-semibold text-slate-600 mb-1.5">振替先口座</label>
+              <label for="tx-to-account" class="block text-xs font-semibold text-slate-600 mb-1.5">入金先口座（別人物への送金・支払いも可）</label>
               <select id="tx-to-account" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition"></select>
+              <div id="cross-owner-badge" class="hidden mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-semibold border border-indigo-200">
+                <span>🤝 人物間送金（支払い）として記録されます</span>
+              </div>
             </div>
           </div>
 
@@ -215,21 +236,22 @@
             </div>
             <!-- クイック入力ボタン -->
             <div class="mt-2 flex flex-wrap gap-1.5">
-              <button type="button" data-add-amount="10" class="quick-amount-btn px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg active:scale-95 transition">+10</button>
               <button type="button" data-add-amount="100" class="quick-amount-btn px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg active:scale-95 transition">+100</button>
+              <button type="button" data-add-amount="500" class="quick-amount-btn px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg active:scale-95 transition">+500</button>
               <button type="button" data-add-amount="1000" class="quick-amount-btn px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg active:scale-95 transition">+1,000</button>
+              <button type="button" data-add-amount="5000" class="quick-amount-btn px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg active:scale-95 transition">+5,000</button>
               <button type="button" data-add-amount="10000" class="quick-amount-btn px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg active:scale-95 transition">+10,000</button>
             </div>
           </div>
 
-          <!-- 異通貨両替パネル（振替元と振替先の通貨が異なる場合のみ表示） -->
-          <div id="exchange-panel" class="hidden p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
+          <!-- 異通貨両替パネル -->
+          <div id="exchange-panel" class="hidden p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
                 </svg>
-                異通貨両替（手動調整可）
+                異通貨両替（受取額の手動調整可）
               </span>
               <button type="button" id="btn-reset-exchange" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 underline">基準レートに戻す</button>
             </div>
@@ -240,16 +262,14 @@
               <input id="tx-to-amount" type="number" min="0" step="any" placeholder="0"
                 class="w-full px-3.5 py-2 text-base font-bold tabular-nums bg-white border border-blue-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600">
             </div>
-            <div id="exchange-rate-info" class="text-[11px] text-blue-700 font-medium">
-              適用レート: —
-            </div>
+            <div id="exchange-rate-info" class="text-[11px] text-blue-700 font-medium">適用レート: —</div>
           </div>
 
           <!-- カテゴリ & 日付 -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div id="category-wrapper">
               <label for="tx-category" class="block text-xs font-semibold text-slate-600 mb-1.5">カテゴリ</label>
-              <input id="tx-category" list="category-suggestions" type="text" placeholder="例：食費、装備購入など"
+              <input id="tx-category" list="category-suggestions" type="text" placeholder="例：食費、装備購入、依頼報酬"
                 class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition">
               <datalist id="category-suggestions"></datalist>
             </div>
@@ -259,10 +279,10 @@
             </div>
           </div>
 
-          <!-- メモ（架空暦やシーンメモなど） -->
+          <!-- メモ -->
           <div>
-            <label for="tx-memo" class="block text-xs font-semibold text-slate-600 mb-1.5">メモ・架空暦など（任意）</label>
-            <input id="tx-memo" type="text" maxlength="80" placeholder="例：星暦402年・王都の酒場、ギルド報酬など"
+            <label for="tx-memo" class="block text-xs font-semibold text-slate-600 mb-1.5">メモ・シーン・架空暦など（任意）</label>
+            <input id="tx-memo" type="text" maxlength="80" placeholder="例：星暦402年・ギルドからの討伐報酬支払い"
               class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition">
           </div>
 
@@ -278,24 +298,34 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">資産・支出グラフ</h2>
-            <p class="text-xs text-slate-500">基準通貨に換算して全体の傾向を可視化</p>
+            <p class="text-xs text-slate-500">表示中の人物フィルタと連動（基準通貨換算）</p>
           </div>
           <!-- グラフ切替タブ（3種） -->
           <div class="inline-flex p-1 bg-slate-100 rounded-xl">
-            <button type="button" data-chart-tab="donut" class="chart-tab px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+            <button type="button" data-chart-tab="owners" class="chart-tab px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+              人物別資産
+            </button>
+            <button type="button" data-chart-tab="donut" class="chart-tab px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
               支出内訳
             </button>
             <button type="button" data-chart-tab="line" class="chart-tab px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
-              総資産推移
-            </button>
-            <button type="button" data-chart-tab="currency" class="chart-tab px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
-              通貨別構成
+              総残高推移
             </button>
           </div>
         </div>
 
-        <!-- 1. 支出内訳ドーナツ -->
-        <div id="chart-donut-container" class="flex-1 flex flex-col items-center justify-center min-h-[290px] relative">
+        <!-- 1. 人物別の総資産比較（棒グラフ） -->
+        <div id="chart-owners-container" class="flex-1 flex flex-col items-center justify-center min-h-[290px] relative">
+          <div class="w-full h-[270px] relative">
+            <canvas id="ownersBarChart"></canvas>
+          </div>
+          <div id="owners-empty-state" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-sm">
+            表示できる資産データがありません
+          </div>
+        </div>
+
+        <!-- 2. 支出内訳（ドーナツ） -->
+        <div id="chart-donut-container" class="hidden flex-1 flex flex-col items-center justify-center min-h-[290px] relative">
           <div class="w-full max-w-[330px] h-[270px] relative">
             <canvas id="expenseDonutChart"></canvas>
           </div>
@@ -304,20 +334,10 @@
           </div>
         </div>
 
-        <!-- 2. 総資産推移折れ線 -->
+        <!-- 3. 総残高推移（折れ線） -->
         <div id="chart-line-container" class="hidden flex-1 flex flex-col items-center justify-center min-h-[290px] relative">
           <div class="w-full h-[270px] relative">
             <canvas id="balanceLineChart"></canvas>
-          </div>
-        </div>
-
-        <!-- 3. 通貨別資産構成ドーナツ -->
-        <div id="chart-currency-container" class="hidden flex-1 flex flex-col items-center justify-center min-h-[290px] relative">
-          <div class="w-full max-w-[330px] h-[270px] relative">
-            <canvas id="currencyPieChart"></canvas>
-          </div>
-          <div id="currency-empty-state" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-sm">
-            プラス残高の資産がありません
           </div>
         </div>
       </div>
@@ -327,29 +347,29 @@
     <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-base font-bold text-slate-900">取引・両替履歴</h2>
+          <h2 class="text-base font-bold text-slate-900">取引・送金履歴</h2>
           <p class="text-xs text-slate-500">新しい順に表示（<span id="filtered-count">0</span>件）</p>
         </div>
 
         <!-- フィルタコントロール -->
         <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-owner" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="all">すべての人物</option>
+          </select>
           <select id="filter-account" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
             <option value="all">すべての口座</option>
-          </select>
-          <select id="filter-currency" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
-            <option value="all">すべての通貨</option>
           </select>
           <select id="filter-type" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
             <option value="all">すべての種別</option>
             <option value="expense">支出</option>
             <option value="income">収入</option>
-            <option value="transfer">振替・両替</option>
+            <option value="transfer">振替・送金</option>
           </select>
           <div class="relative flex-1 sm:flex-initial">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
             </svg>
-            <input id="filter-keyword" type="text" placeholder="メモ・カテゴリ検索..." class="w-full sm:w-48 pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+            <input id="filter-keyword" type="text" placeholder="メモ・カテゴリ検索..." class="w-full sm:w-44 pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
           </div>
         </div>
       </div>
@@ -360,7 +380,7 @@
       <!-- 空状態 -->
       <div id="tx-empty-state" class="hidden py-12 text-center text-slate-400">
         <p class="text-sm font-medium text-slate-500">該当する取引履歴がありません</p>
-        <p class="text-xs mt-1">上のフォームから登録するか、ヘッダーの「サンプル・データ管理」から世界観サンプルを読み込めます。</p>
+        <p class="text-xs mt-1">上のフォームから登録するか、ヘッダーの「サンプル・データ」から世界観サンプルを読み込めます。</p>
       </div>
     </section>
 
@@ -368,8 +388,80 @@
 
   <!-- ==================== フッター ==================== -->
   <footer class="py-6 text-center text-xs text-slate-400">
-    &copy; 2026 World Ledger — 現実通貨から創作世界の架空通貨まで自由に管理
+    &copy; 2026 World Ledger — キャラクター・組織ごとの多通貨残高管理アプリ
   </footer>
+
+  <!-- ==================== モーダル：人物（オーナー）管理 ==================== -->
+  <div id="owner-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">人物・組織（オーナー）管理</h3>
+          <p class="text-xs text-slate-500">キャラクターや組織を追加・編集して口座を紐付けられます</p>
+        </div>
+        <button type="button" id="btn-close-owner-modal" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- 登録済み人物一覧 -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">登録済みの人物・組織</h4>
+          <div id="owner-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 人物追加・編集フォーム -->
+        <form id="owner-form" class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h4 id="owner-form-title" class="text-sm font-bold text-slate-900">新しい人物・組織を追加</h4>
+            <button type="button" id="btn-cancel-owner-edit" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">編集をキャンセル</button>
+          </div>
+          <input type="hidden" id="owner-edit-id" value="">
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sm:col-span-1">
+              <label for="owner-emoji" class="block text-xs font-semibold text-slate-600 mb-1">絵文字（任意）</label>
+              <input id="owner-emoji" type="text" maxlength="4" placeholder="⚔️" value="👤"
+                class="w-full px-3 py-2 text-center text-base bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
+            </div>
+            <div class="sm:col-span-3">
+              <label for="owner-name" class="block text-xs font-semibold text-slate-600 mb-1">名前・組織名</label>
+              <input id="owner-name" type="text" required maxlength="24" placeholder="例: 冒険者アレン、王都ギルド"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="owner-role" class="block text-xs font-semibold text-slate-600 mb-1">肩書き・メモ（任意）</label>
+              <input id="owner-role" type="text" maxlength="32" placeholder="例: 主人公・剣士、商業ギルド"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">テーマカラー</label>
+              <div class="flex items-center gap-2" id="owner-color-picker">
+                <button type="button" data-owner-color="#4f46e5" class="owner-color-dot w-7 h-7 rounded-full bg-indigo-600 ring-2 ring-offset-2 ring-slate-900"></button>
+                <button type="button" data-owner-color="#10b981" class="owner-color-dot w-7 h-7 rounded-full bg-emerald-500"></button>
+                <button type="button" data-owner-color="#f59e0b" class="owner-color-dot w-7 h-7 rounded-full bg-amber-500"></button>
+                <button type="button" data-owner-color="#f43f5e" class="owner-color-dot w-7 h-7 rounded-full bg-rose-500"></button>
+                <button type="button" data-owner-color="#0ea5e9" class="owner-color-dot w-7 h-7 rounded-full bg-sky-500"></button>
+                <button type="button" data-owner-color="#8b5cf6" class="owner-color-dot w-7 h-7 rounded-full bg-violet-500"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" id="btn-save-owner" class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition">
+              人物を追加する
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== モーダル：通貨管理（架空通貨対応） ==================== -->
   <div id="currency-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -387,15 +479,11 @@
       </div>
 
       <div class="p-6 overflow-y-auto space-y-6">
-        <!-- 登録済み通貨一覧 -->
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">登録済み通貨</h4>
-          <div id="currency-list" class="space-y-2">
-            <!-- JSで描画 -->
-          </div>
+          <div id="currency-list" class="space-y-2"></div>
         </div>
 
-        <!-- 通貨追加・編集フォーム -->
         <form id="currency-form" class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3.5">
           <div class="flex items-center justify-between">
             <h4 id="currency-form-title" class="text-sm font-bold text-slate-900">新しい通貨を追加</h4>
@@ -411,12 +499,12 @@
             </div>
             <div>
               <label for="curr-name" class="block text-xs font-semibold text-slate-600 mb-1">通貨名</label>
-              <input id="curr-name" type="text" required maxlength="20" placeholder="例: 金貨, 帝国クレジット"
+              <input id="curr-name" type="text" required maxlength="20" placeholder="例: 金貨, クレジット"
                 class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
             </div>
             <div>
               <label for="curr-symbol" class="block text-xs font-semibold text-slate-600 mb-1">表示記号</label>
-              <input id="curr-symbol" type="text" required maxlength="6" placeholder="例: G, ¥, $, 銀貨"
+              <input id="curr-symbol" type="text" required maxlength="6" placeholder="例: G, ¥, $, 魔石"
                 class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
             </div>
           </div>
@@ -469,8 +557,12 @@
       <form id="account-form" class="space-y-4">
         <input type="hidden" id="acc-edit-id" value="">
         <div>
+          <label for="acc-owner" class="block text-xs font-semibold text-slate-600 mb-1.5">所有する人物（オーナー）</label>
+          <select id="acc-owner" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white"></select>
+        </div>
+        <div>
           <label for="acc-name" class="block text-xs font-semibold text-slate-600 mb-1.5">口座・ウォレット名</label>
-          <input id="acc-name" type="text" required maxlength="24" placeholder="例：勇者の革袋、ギルド預金、ドル口座"
+          <input id="acc-name" type="text" required maxlength="24" placeholder="例：革袋、ギルド預金、ドル口座"
             class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -485,8 +577,8 @@
           </div>
         </div>
         <div>
-          <label for="acc-note" class="block text-xs font-semibold text-slate-600 mb-1.5">メモ・所有者など（任意）</label>
-          <input id="acc-note" type="text" maxlength="40" placeholder="例：主人公パーティ共有、隠し財産など"
+          <label for="acc-note" class="block text-xs font-semibold text-slate-600 mb-1.5">メモ（任意）</label>
+          <input id="acc-note" type="text" maxlength="40" placeholder="例：旅費・緊急用・隠し財産など"
             class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
         </div>
         <div>
@@ -514,7 +606,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">サンプル読込・データ管理</h3>
-          <p class="text-xs text-slate-500">世界観プリセットの読込や、作品ごとのバックアップができます</p>
+          <p class="text-xs text-slate-500">複数キャラ入りの世界観サンプルや、作品ごとのバックアップ</p>
         </div>
         <button type="button" id="btn-close-data-modal" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -529,11 +621,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button type="button" id="btn-sample-fantasy" class="p-3.5 text-left rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 transition">
             <div class="text-sm font-bold text-amber-900">⚔️ ファンタジー世界</div>
-            <p class="text-[11px] text-amber-800/80 mt-1">金貨(G)・銀貨(S)・銅貨(C)・魔石の4通貨と冒険者パーティの収支</p>
+            <p class="text-[11px] text-amber-800/80 mt-1">アレン・商人リナ・冒険者ギルドの3者。金貨・銀貨・銅貨・魔石＆報酬送金入り</p>
           </button>
           <button type="button" id="btn-sample-scifi" class="p-3.5 text-left rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 transition">
-            <div class="text-sm font-bold text-blue-900">🚀 SF・現代マルチ通貨</div>
-            <p class="text-[11px] text-blue-800/80 mt-1">日本円(JPY)・米ドル(USD)・帝国クレジット(Cr)の複合管理</p>
+            <div class="text-sm font-bold text-blue-900">🚀 現代・SFマルチ通貨</div>
+            <p class="text-[11px] text-blue-800/80 mt-1">カイト・相棒ミオ・組織金庫の3者。JPY・USD・クレジット＆送金履歴入り</p>
           </button>
         </div>
       </div>
@@ -585,30 +677,35 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'world_ledger_multicurrency_v2';
+      const STORAGE_KEY = 'world_ledger_owners_v3';
 
       const DEFAULT_CATEGORIES = {
-        expense: ['食費', '宿・住居', '装備・道具', '交通・移動', '日用品', '娯楽・酒場', '税金・手数料', 'その他'],
-        income: ['報酬・給与', 'クエスト達成', '売却益', '副収入', '投資・配当', 'その他']
+        expense: ['食費', '宿・住居', '装備・道具', '交通・移動', '仕入れ', '娯楽・酒場', '税金・手数料', 'その他'],
+        income: ['報酬・給与', 'クエスト達成', '売却益', '配当・利子', '副収入', 'その他']
       };
 
       const CHART_PALETTE = [
-        '#f43f5e', '#3b82f6', '#f59e0b', '#10b981', '#8b5cf6',
-        '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#64748b'
+        '#4f46e5', '#10b981', '#f59e0b', '#f43f5e', '#0ea5e9',
+        '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#64748b'
       ];
 
-      // 初期状態（日本円・米ドル・金貨）
+      /** 初期状態を生成 */
       function createInitialState() {
         return {
           baseCurrencyId: 'cur_jpy',
+          selectedOwnerId: 'all',
+          owners: [
+            { id: 'own_1', name: '主人公', role: 'メインキャラクター', emoji: '👤', color: '#4f46e5' },
+            { id: 'own_2', name: '相棒', role: 'サブキャラクター', emoji: '🤝', color: '#10b981' }
+          ],
           currencies: [
             { id: 'cur_jpy', code: 'JPY', name: '日本円', symbol: '¥', position: 'prefix', decimals: 0, rate: 1 },
             { id: 'cur_usd', code: 'USD', name: '米ドル', symbol: '$', position: 'prefix', decimals: 2, rate: 150 },
             { id: 'cur_gold', code: 'G', name: '金貨', symbol: 'G', position: 'suffix', decimals: 0, rate: 1000 }
           ],
           accounts: [
-            { id: 'acc_1', name: '現金（財布）', currencyId: 'cur_jpy', initialBalance: 0, color: '#10b981', note: '日常用' },
-            { id: 'acc_2', name: '外貨口座', currencyId: 'cur_usd', initialBalance: 0, color: '#3b82f6', note: 'ドル預金' }
+            { id: 'acc_1', ownerId: 'own_1', name: '財布（現金）', currencyId: 'cur_jpy', initialBalance: 0, color: '#4f46e5', note: '日常用' },
+            { id: 'acc_2', ownerId: 'own_2', name: '外貨口座', currencyId: 'cur_usd', initialBalance: 0, color: '#10b981', note: 'ドル預金' }
           ],
           transactions: []
         };
@@ -616,18 +713,22 @@
 
       let state = createInitialState();
       let currentTxType = 'expense';
-      let currentChartTab = 'donut';
+      let currentChartTab = 'owners';
       let selectedAccountColor = '#10b981';
+      let selectedOwnerColor = '#4f46e5';
       let confirmCallback = null;
       let isManualToAmount = false;
 
+      let ownersChart = null;
       let donutChart = null;
       let lineChart = null;
-      let currencyChart = null;
 
-      // DOM要素
+      // DOM要素のキャッシュ
       const els = {
         headerBaseCurrency: document.getElementById('header-base-currency'),
+        ownerFilterTabs: document.getElementById('owner-filter-tabs'),
+        activeOwnerRole: document.getElementById('active-owner-role'),
+        summaryScopeLabel: document.getElementById('summary-scope-label'),
         summaryBaseName: document.getElementById('summary-base-name'),
         currentMonthBadge: document.getElementById('current-month-badge'),
         totalBalance: document.getElementById('total-balance'),
@@ -636,13 +737,15 @@
         monthExpense: document.getElementById('month-expense'),
         monthDiff: document.getElementById('month-diff'),
         accountsGrid: document.getElementById('accounts-grid'),
+        accountsEmptyState: document.getElementById('accounts-empty-state'),
+        accountsSectionDesc: document.getElementById('accounts-section-desc'),
         // フォーム
         txForm: document.getElementById('transaction-form'),
         txTabs: document.querySelectorAll('.tx-tab'),
         txAccount: document.getElementById('tx-account'),
         txToAccount: document.getElementById('tx-to-account'),
-        accountFromWrapper: document.getElementById('account-from-wrapper'),
         accountToWrapper: document.getElementById('account-to-wrapper'),
+        crossOwnerBadge: document.getElementById('cross-owner-badge'),
         labelTxAccount: document.getElementById('label-tx-account'),
         labelTxAmount: document.getElementById('label-tx-amount'),
         txCurrencyLabel: document.getElementById('tx-currency-label'),
@@ -651,13 +754,11 @@
         txAmount: document.getElementById('tx-amount'),
         btnClearAmount: document.getElementById('btn-clear-amount'),
         quickAmountBtns: document.querySelectorAll('.quick-amount-btn'),
-        // 両替パネル
         exchangePanel: document.getElementById('exchange-panel'),
         txToCurrencyLabel: document.getElementById('tx-to-currency-label'),
         txToAmount: document.getElementById('tx-to-amount'),
         exchangeRateInfo: document.getElementById('exchange-rate-info'),
         btnResetExchange: document.getElementById('btn-reset-exchange'),
-        // カテゴリ・日付・メモ
         categoryWrapper: document.getElementById('category-wrapper'),
         txCategory: document.getElementById('tx-category'),
         categorySuggestions: document.getElementById('category-suggestions'),
@@ -666,19 +767,33 @@
         btnSubmitTx: document.getElementById('btn-submit-tx'),
         // グラフ
         chartTabs: document.querySelectorAll('.chart-tab'),
+        ownersContainer: document.getElementById('chart-owners-container'),
         donutContainer: document.getElementById('chart-donut-container'),
         lineContainer: document.getElementById('chart-line-container'),
-        currencyContainer: document.getElementById('chart-currency-container'),
+        ownersEmptyState: document.getElementById('owners-empty-state'),
         donutEmptyState: document.getElementById('donut-empty-state'),
-        currencyEmptyState: document.getElementById('currency-empty-state'),
         // 履歴・フィルタ
+        filterOwner: document.getElementById('filter-owner'),
         filterAccount: document.getElementById('filter-account'),
-        filterCurrency: document.getElementById('filter-currency'),
         filterType: document.getElementById('filter-type'),
         filterKeyword: document.getElementById('filter-keyword'),
         transactionList: document.getElementById('transaction-list'),
         txEmptyState: document.getElementById('tx-empty-state'),
         filteredCount: document.getElementById('filtered-count'),
+        // モーダル：人物管理
+        ownerModal: document.getElementById('owner-modal'),
+        btnOpenOwnerModal: document.getElementById('btn-open-owner-modal'),
+        btnCloseOwnerModal: document.getElementById('btn-close-owner-modal'),
+        ownerList: document.getElementById('owner-list'),
+        ownerForm: document.getElementById('owner-form'),
+        ownerFormTitle: document.getElementById('owner-form-title'),
+        btnCancelOwnerEdit: document.getElementById('btn-cancel-owner-edit'),
+        ownerEditId: document.getElementById('owner-edit-id'),
+        ownerEmoji: document.getElementById('owner-emoji'),
+        ownerName: document.getElementById('owner-name'),
+        ownerRole: document.getElementById('owner-role'),
+        ownerColorDots: document.querySelectorAll('.owner-color-dot'),
+        btnSaveOwner: document.getElementById('btn-save-owner'),
         // モーダル：通貨管理
         currencyModal: document.getElementById('currency-modal'),
         btnOpenCurrencyModal: document.getElementById('btn-open-currency-modal'),
@@ -704,6 +819,7 @@
         btnCancelAccountModal: document.getElementById('btn-cancel-account-modal'),
         accountForm: document.getElementById('account-form'),
         accEditId: document.getElementById('acc-edit-id'),
+        accOwner: document.getElementById('acc-owner'),
         accName: document.getElementById('acc-name'),
         accCurrency: document.getElementById('acc-currency'),
         accInitialBalance: document.getElementById('acc-initial-balance'),
@@ -728,7 +844,7 @@
         toastContainer: document.getElementById('toast-container')
       };
 
-      // --- ユーティリティ ---
+      // --- ヘルパー関数 ---
 
       function getBaseCurrency() {
         return state.currencies.find(c => c.id === state.baseCurrencyId) || state.currencies[0];
@@ -738,11 +854,21 @@
         return state.currencies.find(c => c.id === id) || getBaseCurrency();
       }
 
+      function getOwnerById(id) {
+        return state.owners.find(o => o.id === id) || state.owners[0];
+      }
+
       function getAccountById(id) {
         return state.accounts.find(a => a.id === id);
       }
 
-      /** 通貨Aから通貨Bへ換算 */
+      /** 表示対象の口座リストを取得 */
+      function getScopedAccounts() {
+        if (state.selectedOwnerId === 'all') return state.accounts;
+        return state.accounts.filter(a => a.ownerId === state.selectedOwnerId);
+      }
+
+      /** 通貨換算 */
       function convertAmount(amount, fromCurrencyId, toCurrencyId) {
         const num = Number(amount) || 0;
         if (fromCurrencyId === toCurrencyId) return num;
@@ -752,7 +878,7 @@
         return num * (fromCur.rate / toCur.rate);
       }
 
-      /** 指定通貨のフォーマットで文字列化 */
+      /** 金額フォーマット */
       function formatMoney(amount, currencyId, showSign = false) {
         const cur = getCurrencyById(currencyId);
         const num = Number(amount) || 0;
@@ -762,10 +888,9 @@
           maximumFractionDigits: decimals
         });
         const sign = num < 0 ? '-' : (showSign && num > 0 ? '+' : '');
-        if (cur.position === 'suffix') {
-          return `${sign}${absFormatted} ${cur.symbol}`;
-        }
-        return `${sign}${cur.symbol}${absFormatted}`;
+        return cur.position === 'suffix'
+          ? `${sign}${absFormatted} ${cur.symbol}`
+          : `${sign}${cur.symbol}${absFormatted}`;
       }
 
       function getTodayStr() {
@@ -790,7 +915,7 @@
 
       function showToast(message, type = 'success') {
         const toast = document.createElement('div');
-        const bgClass = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-blue-600' : 'bg-slate-900';
+        const bgClass = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-indigo-600' : 'bg-slate-900';
         toast.className = `${bgClass} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
         toast.textContent = message;
         els.toastContainer.appendChild(toast);
@@ -807,7 +932,7 @@
         els.btnConfirmOk.textContent = okText;
         els.btnConfirmOk.className = isDanger
           ? 'px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition'
-          : 'px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition';
+          : 'px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition';
         confirmCallback = onConfirm;
         els.confirmModal.classList.remove('hidden');
       }
@@ -824,10 +949,15 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.currencies) && parsed.currencies.length > 0 && Array.isArray(parsed.accounts)) {
+            if (Array.isArray(parsed.owners) && parsed.owners.length > 0 &&
+                Array.isArray(parsed.currencies) && parsed.currencies.length > 0 &&
+                Array.isArray(parsed.accounts)) {
               state = parsed;
               if (!state.currencies.some(c => c.id === state.baseCurrencyId)) {
                 state.baseCurrencyId = state.currencies[0].id;
+              }
+              if (state.selectedOwnerId !== 'all' && !state.owners.some(o => o.id === state.selectedOwnerId)) {
+                state.selectedOwnerId = 'all';
               }
               return;
             }
@@ -863,27 +993,34 @@
           } else if (tx.type === 'transfer') {
             if (tx.accountId === accountId) bal -= amt;
             if (tx.toAccountId === accountId) {
-              const received = tx.toAmount !== undefined && tx.toAmount !== null ? Number(tx.toAmount) : amt;
-              bal += received;
+              const recv = tx.toAmount !== undefined && tx.toAmount !== null ? Number(tx.toAmount) : amt;
+              bal += recv;
             }
           }
         }
         return bal;
       }
 
+      function calculateOwnerTotalInBase(ownerId) {
+        const baseCur = getBaseCurrency();
+        return state.accounts
+          .filter(a => a.ownerId === ownerId)
+          .reduce((sum, a) => sum + convertAmount(calculateAccountBalance(a.id), a.currencyId, baseCur.id), 0);
+      }
+
       // --- 全体描画 ---
 
       function renderAll() {
         renderHeaderBaseCurrency();
+        renderOwnerFilterTabs();
         renderSummary();
         renderAccounts();
         renderSelectOptions();
         updateFormCurrencyUI();
         renderTransactions();
         renderCharts();
-        if (!els.currencyModal.classList.contains('hidden')) {
-          renderCurrencyList();
-        }
+        if (!els.ownerModal.classList.contains('hidden')) renderOwnerList();
+        if (!els.currencyModal.classList.contains('hidden')) renderCurrencyList();
       }
 
       function renderHeaderBaseCurrency() {
@@ -892,17 +1029,76 @@
           .join('');
       }
 
+      /** ダッシュボード上部の人物フィルタタブを描画 */
+      function renderOwnerFilterTabs() {
+        els.ownerFilterTabs.innerHTML = '';
+
+        // 「全員」タブ
+        const allActive = state.selectedOwnerId === 'all';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = `shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+          allActive ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }`;
+        allBtn.innerHTML = `<span>🌐</span><span>全員</span>`;
+        allBtn.addEventListener('click', () => {
+          state.selectedOwnerId = 'all';
+          els.filterOwner.value = 'all';
+          saveState();
+          renderAll();
+        });
+        els.ownerFilterTabs.appendChild(allBtn);
+
+        // 各人物タブ
+        state.owners.forEach(owner => {
+          const active = state.selectedOwnerId === owner.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition border ${
+            active
+              ? 'text-white shadow-sm border-transparent'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          }`;
+          if (active) btn.style.backgroundColor = owner.color || '#4f46e5';
+          btn.innerHTML = `
+            <span>${escapeHtml(owner.emoji || '👤')}</span>
+            <span>${escapeHtml(owner.name)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.selectedOwnerId = owner.id;
+            els.filterOwner.value = owner.id;
+            saveState();
+            renderAll();
+          });
+          els.ownerFilterTabs.appendChild(btn);
+        });
+
+        // 選択中の肩書き表示
+        if (allActive) {
+          els.activeOwnerRole.textContent = `全${state.owners.length}名・組織の合計を表示中`;
+        } else {
+          const curOwner = getOwnerById(state.selectedOwnerId);
+          els.activeOwnerRole.textContent = curOwner.role ? `${curOwner.name}（${curOwner.role}）` : `${curOwner.name} の資産を表示中`;
+        }
+      }
+
+      /** ダッシュボードサマリー描画（人物フィルタ連動） */
       function renderSummary() {
         const baseCur = getBaseCurrency();
         const now = new Date();
         els.currentMonthBadge.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月`;
         els.summaryBaseName.textContent = `${baseCur.name} (${baseCur.code})`;
 
-        // 通貨ごとの合計と、基準通貨換算の総資産を計算
+        const scopeOwner = state.selectedOwnerId === 'all' ? null : getOwnerById(state.selectedOwnerId);
+        els.summaryScopeLabel.textContent = scopeOwner ? `${scopeOwner.emoji || ''} ${scopeOwner.name}` : '全員';
+
+        const scopedAccounts = getScopedAccounts();
+        const scopedAccountIds = new Set(scopedAccounts.map(a => a.id));
+
         const totalsByCur = {};
         let totalInBase = 0;
 
-        for (const acc of state.accounts) {
+        for (const acc of scopedAccounts) {
           const bal = calculateAccountBalance(acc.id);
           totalsByCur[acc.currencyId] = (totalsByCur[acc.currencyId] || 0) + bal;
           totalInBase += convertAmount(bal, acc.currencyId, baseCur.id);
@@ -912,7 +1108,10 @@
 
         // 通貨別残高バッジ
         els.currencyTotalsBadges.innerHTML = '';
-        state.currencies.forEach(cur => {
+        const usedCurrencies = state.currencies.filter(c =>
+          scopedAccounts.some(a => a.currencyId === c.id) || (totalsByCur[c.id] || 0) !== 0
+        );
+        (usedCurrencies.length > 0 ? usedCurrencies : [baseCur]).forEach(cur => {
           const amt = totalsByCur[cur.id] || 0;
           const badge = document.createElement('div');
           badge.className = 'px-2.5 py-1 rounded-lg bg-white/10 border border-white/10 text-xs flex items-center gap-1.5';
@@ -923,18 +1122,31 @@
           els.currencyTotalsBadges.appendChild(badge);
         });
 
-        // 今月の収支（基準通貨換算）
+        // 今月の収支（特定人物表示時は、他人物からの送金受取を収入、他人物への送金支払を支出として計上）
         const monthPrefix = getCurrentMonthPrefix();
         let monthInc = 0;
         let monthExp = 0;
 
         for (const tx of state.transactions) {
-          if (tx.date && tx.date.startsWith(monthPrefix)) {
-            const acc = getAccountById(tx.accountId);
-            const curId = acc ? acc.currencyId : baseCur.id;
-            const inBase = convertAmount(tx.amount, curId, baseCur.id);
-            if (tx.type === 'income') monthInc += inBase;
-            if (tx.type === 'expense') monthExp += inBase;
+          if (!tx.date || !tx.date.startsWith(monthPrefix)) continue;
+          const fromAcc = getAccountById(tx.accountId);
+          const toAcc = tx.toAccountId ? getAccountById(tx.toAccountId) : null;
+          const fromInScope = scopedAccountIds.has(tx.accountId);
+          const toInScope = tx.toAccountId ? scopedAccountIds.has(tx.toAccountId) : false;
+
+          if (tx.type === 'income' && fromInScope) {
+            monthInc += convertAmount(tx.amount, fromAcc.currencyId, baseCur.id);
+          } else if (tx.type === 'expense' && fromInScope) {
+            monthExp += convertAmount(tx.amount, fromAcc.currencyId, baseCur.id);
+          } else if (tx.type === 'transfer') {
+            if (fromInScope && !toInScope) {
+              // 対象人物から他者への送金・支払い
+              monthExp += convertAmount(tx.amount, fromAcc.currencyId, baseCur.id);
+            } else if (!fromInScope && toInScope && toAcc) {
+              // 他者から対象人物への送金受取
+              const recv = tx.toAmount !== undefined && tx.toAmount !== null ? tx.toAmount : tx.amount;
+              monthInc += convertAmount(recv, toAcc.currencyId, baseCur.id);
+            }
           }
         }
 
@@ -947,13 +1159,22 @@
         }`;
       }
 
+      /** 口座一覧描画 */
       function renderAccounts() {
         const baseCur = getBaseCurrency();
+        const scoped = getScopedAccounts();
         els.accountsGrid.innerHTML = '';
 
-        state.accounts.forEach(acc => {
+        if (scoped.length === 0) {
+          els.accountsEmptyState.classList.remove('hidden');
+          return;
+        }
+        els.accountsEmptyState.classList.add('hidden');
+
+        scoped.forEach(acc => {
           const bal = calculateAccountBalance(acc.id);
           const cur = getCurrencyById(acc.currencyId);
+          const owner = getOwnerById(acc.ownerId);
           const isDiffBase = cur.id !== baseCur.id;
           const converted = isDiffBase ? convertAmount(bal, cur.id, baseCur.id) : null;
 
@@ -968,11 +1189,11 @@
 
           card.innerHTML = `
             <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${escapeHtml(acc.color || '#3b82f6')}"></span>
-                  <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(acc.name)}</span>
-                </div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold text-white shadow-xs" style="background-color: ${escapeHtml(owner.color || '#4f46e5')}">
+                  <span>${escapeHtml(owner.emoji || '👤')}</span>
+                  <span class="truncate max-w-[110px]">${escapeHtml(owner.name)}</span>
+                </span>
                 <div class="flex items-center gap-0.5 shrink-0">
                   <button type="button" data-edit-acc="${acc.id}" class="p-1 text-slate-400 hover:text-slate-800 rounded-lg hover:bg-slate-200/70 transition" title="編集">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
@@ -980,7 +1201,11 @@
                   ${deleteBtn}
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 mb-2">
+              <div class="flex items-center gap-1.5 mb-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${escapeHtml(acc.color || '#3b82f6')}"></span>
+                <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(acc.name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 mb-2.5">
                 <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-200/80 text-slate-700">${escapeHtml(cur.code)}</span>
                 ${acc.note ? `<span class="text-[11px] text-slate-500 truncate">${escapeHtml(acc.note)}</span>` : ''}
               </div>
@@ -993,7 +1218,6 @@
           els.accountsGrid.appendChild(card);
         });
 
-        // 編集・削除イベント
         els.accountsGrid.querySelectorAll('[data-edit-acc]').forEach(btn => {
           btn.addEventListener('click', () => openAccountModal(btn.getAttribute('data-edit-acc')));
         });
@@ -1019,15 +1243,17 @@
         });
       }
 
+      /** セレクトボックス群を更新 */
       function renderSelectOptions() {
         const prevFrom = els.txAccount.value;
         const prevTo = els.txToAccount.value;
+        const prevFilterOwner = els.filterOwner.value;
         const prevFilterAcc = els.filterAccount.value;
-        const prevFilterCur = els.filterCurrency.value;
 
         const accOptions = state.accounts.map(a => {
+          const o = getOwnerById(a.ownerId);
           const c = getCurrencyById(a.currencyId);
-          return `<option value="${a.id}">${escapeHtml(a.name)} [${escapeHtml(c.code)}]</option>`;
+          return `<option value="${a.id}">${escapeHtml(o.emoji || '')} ${escapeHtml(o.name)}｜${escapeHtml(a.name)} [${escapeHtml(c.code)}]</option>`;
         }).join('');
 
         els.txAccount.innerHTML = accOptions;
@@ -1044,17 +1270,22 @@
           els.filterAccount.value = prevFilterAcc;
         }
 
+        const ownerOptions = state.owners
+          .map(o => `<option value="${o.id}">${escapeHtml(o.emoji || '')} ${escapeHtml(o.name)}</option>`)
+          .join('');
+        els.accOwner.innerHTML = ownerOptions;
+        els.filterOwner.innerHTML = `<option value="all">すべての人物</option>${ownerOptions}`;
+        if (prevFilterOwner === 'all' || state.owners.some(o => o.id === prevFilterOwner)) {
+          els.filterOwner.value = prevFilterOwner;
+        }
+
         const curOptions = state.currencies
           .map(c => `<option value="${c.id}">${escapeHtml(c.code)} - ${escapeHtml(c.name)}</option>`)
           .join('');
-        els.filterCurrency.innerHTML = `<option value="all">すべての通貨</option>${curOptions}`;
         els.accCurrency.innerHTML = curOptions;
-        if (prevFilterCur === 'all' || state.currencies.some(c => c.id === prevFilterCur)) {
-          els.filterCurrency.value = prevFilterCur;
-        }
       }
 
-      /** フォームの通貨記号・両替パネルを更新 */
+      /** フォームの通貨記号・人物間送金バッジ・両替パネルを更新 */
       function updateFormCurrencyUI() {
         const fromAcc = getAccountById(els.txAccount.value) || state.accounts[0];
         if (!fromAcc) return;
@@ -1075,20 +1306,21 @@
           els.txAmount.classList.add('pl-9', 'pr-3.5');
         }
 
-        // 異通貨振替チェック
         if (currentTxType === 'transfer') {
           const toAcc = getAccountById(els.txToAccount.value);
+          const isCrossOwner = toAcc && fromAcc.ownerId !== toAcc.ownerId;
+          els.crossOwnerBadge.classList.toggle('hidden', !isCrossOwner);
+
           if (toAcc && toAcc.currencyId !== fromAcc.currencyId) {
             const toCur = getCurrencyById(toAcc.currencyId);
             els.exchangePanel.classList.remove('hidden');
             els.txToCurrencyLabel.textContent = `${toCur.name} (${toCur.code})`;
-            if (!isManualToAmount) {
-              recalcExchangeAmount();
-            } else {
-              updateExchangeRateInfo();
-            }
+            if (!isManualToAmount) recalcExchangeAmount();
+            else updateExchangeRateInfo();
             return;
           }
+        } else {
+          els.crossOwnerBadge.classList.add('hidden');
         }
         els.exchangePanel.classList.add('hidden');
       }
@@ -1138,15 +1370,13 @@
         });
 
         if (type === 'transfer') {
-          els.labelTxAccount.textContent = '振替元口座';
+          els.labelTxAccount.textContent = '出金元口座';
           els.labelTxAmount.textContent = '送金額';
-          els.accountFromWrapper.classList.remove('sm:col-span-2');
           els.accountToWrapper.classList.remove('hidden');
           els.categoryWrapper.classList.add('hidden');
-          els.btnSubmitTx.textContent = '振替・両替を登録する';
+          els.btnSubmitTx.textContent = '振替・送金を登録する';
           els.btnSubmitTx.className = 'w-full py-3 px-4 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm active:scale-[0.99] transition';
         } else {
-          els.accountFromWrapper.classList.add('sm:col-span-2');
           els.accountToWrapper.classList.add('hidden');
           els.categoryWrapper.classList.remove('hidden');
           els.labelTxAmount.textContent = '金額';
@@ -1170,8 +1400,8 @@
 
       /** 取引履歴の描画 */
       function renderTransactions() {
+        const filterOwn = els.filterOwner.value;
         const filterAcc = els.filterAccount.value;
-        const filterCur = els.filterCurrency.value;
         const filterType = els.filterType.value;
         const keyword = els.filterKeyword.value.trim().toLowerCase();
 
@@ -1187,14 +1417,20 @@
           const fromAcc = getAccountById(tx.accountId);
           const toAcc = tx.toAccountId ? getAccountById(tx.toAccountId) : null;
 
-          if (filterCur !== 'all') {
-            const matchFrom = fromAcc && fromAcc.currencyId === filterCur;
-            const matchTo = toAcc && toAcc.currencyId === filterCur;
+          // 上部人物フィルタまたは履歴内の人物フィルタ
+          const activeOwnerFilter = filterOwn !== 'all' ? filterOwn : state.selectedOwnerId;
+          if (activeOwnerFilter !== 'all') {
+            const matchFrom = fromAcc && fromAcc.ownerId === activeOwnerFilter;
+            const matchTo = toAcc && toAcc.ownerId === activeOwnerFilter;
             if (!matchFrom && !matchTo) return false;
           }
 
           if (keyword) {
+            const fromOwner = fromAcc ? getOwnerById(fromAcc.ownerId) : null;
+            const toOwner = toAcc ? getOwnerById(toAcc.ownerId) : null;
             const haystack = [
+              fromOwner ? fromOwner.name : '',
+              toOwner ? toOwner.name : '',
               fromAcc ? fromAcc.name : '',
               toAcc ? toAcc.name : '',
               tx.category || '',
@@ -1217,6 +1453,8 @@
         filtered.forEach(tx => {
           const fromAcc = getAccountById(tx.accountId);
           const toAcc = tx.toAccountId ? getAccountById(tx.toAccountId) : null;
+          const fromOwner = fromAcc ? getOwnerById(fromAcc.ownerId) : null;
+          const toOwner = toAcc ? getOwnerById(toAcc.ownerId) : null;
           const fromCurId = fromAcc ? fromAcc.currencyId : state.baseCurrencyId;
           const toCurId = toAcc ? toAcc.currencyId : fromCurId;
 
@@ -1225,7 +1463,8 @@
 
           let badgeHtml = '';
           let amountHtml = '';
-          let accountLabel = escapeHtml(fromAcc ? fromAcc.name : '不明な口座');
+          let accountLabel = `${escapeHtml(fromOwner ? fromOwner.emoji + ' ' + fromOwner.name : '')}・${escapeHtml(fromAcc ? fromAcc.name : '不明')}`;
+          let titleText = escapeHtml(tx.category || 'その他');
 
           if (tx.type === 'income') {
             badgeHtml = '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/60">収入</span>';
@@ -1234,11 +1473,21 @@
             badgeHtml = '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-rose-50 text-rose-700 border border-rose-200/60">支出</span>';
             amountHtml = `<span class="text-sm sm:text-base font-bold tabular-nums text-rose-600">-${formatMoney(tx.amount, fromCurId)}</span>`;
           } else {
+            const isCrossOwner = fromAcc && toAcc && fromAcc.ownerId !== toAcc.ownerId;
             const isExchange = fromCurId !== toCurId;
-            badgeHtml = isExchange
-              ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-amber-50 text-amber-700 border border-amber-200/60">両替</span>'
-              : '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-blue-50 text-blue-700 border border-blue-200/60">振替</span>';
-            accountLabel = `${escapeHtml(fromAcc ? fromAcc.name : '不明')} → ${escapeHtml(toAcc ? toAcc.name : '不明')}`;
+
+            if (isCrossOwner) {
+              badgeHtml = '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/60">人物間送金</span>';
+              titleText = `${escapeHtml(fromOwner ? fromOwner.name : '')} → ${escapeHtml(toOwner ? toOwner.name : '')}`;
+            } else if (isExchange) {
+              badgeHtml = '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-amber-50 text-amber-700 border border-amber-200/60">両替</span>';
+              titleText = '異通貨両替';
+            } else {
+              badgeHtml = '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-blue-50 text-blue-700 border border-blue-200/60">振替</span>';
+              titleText = '口座間振替';
+            }
+
+            accountLabel = `${escapeHtml(fromOwner ? fromOwner.name : '')}(${escapeHtml(fromAcc ? fromAcc.name : '')}) → ${escapeHtml(toOwner ? toOwner.name : '')}(${escapeHtml(toAcc ? toAcc.name : '')})`;
             if (isExchange) {
               const recv = tx.toAmount !== undefined && tx.toAmount !== null ? tx.toAmount : tx.amount;
               amountHtml = `<span class="text-xs sm:text-sm font-bold tabular-nums text-blue-700">${formatMoney(tx.amount, fromCurId)} → ${formatMoney(recv, toCurId)}</span>`;
@@ -1247,10 +1496,7 @@
             }
           }
 
-          const titleText = tx.type === 'transfer'
-            ? (fromCurId !== toCurId ? '異通貨両替' : '口座間振替')
-            : escapeHtml(tx.category || 'その他');
-          const memoHtml = tx.memo ? `<span class="text-slate-500 text-xs truncate max-w-[200px] sm:max-w-xs">— ${escapeHtml(tx.memo)}</span>` : '';
+          const memoHtml = tx.memo ? `<span class="text-slate-500 text-xs truncate max-w-[180px] sm:max-w-xs">— ${escapeHtml(tx.memo)}</span>` : '';
 
           row.innerHTML = `
             <div class="min-w-0 flex-1">
@@ -1259,7 +1505,7 @@
                 <span class="text-sm font-bold text-slate-900">${titleText}</span>
                 ${memoHtml}
               </div>
-              <div class="mt-1 flex items-center gap-2 text-xs text-slate-400">
+              <div class="mt-1 flex items-center gap-2 text-xs text-slate-400 flex-wrap">
                 <span class="tabular-nums">${escapeHtml(tx.date)}</span>
                 <span>•</span>
                 <span class="font-medium text-slate-500">${accountLabel}</span>
@@ -1291,22 +1537,93 @@
       // --- グラフ描画 ---
 
       function renderCharts() {
+        renderOwnersBarChart();
         renderDonutChart();
         renderLineChart();
-        renderCurrencyPieChart();
       }
 
+      /** 1. 人物別の総資産比較（特定人物選択時はその人物の口座別比較） */
+      function renderOwnersBarChart() {
+        const baseCur = getBaseCurrency();
+        let labels = [];
+        let data = [];
+        let colors = [];
+
+        if (state.selectedOwnerId === 'all') {
+          state.owners.forEach((o, i) => {
+            labels.push(`${o.emoji || ''} ${o.name}`);
+            data.push(calculateOwnerTotalInBase(o.id));
+            colors.push(o.color || CHART_PALETTE[i % CHART_PALETTE.length]);
+          });
+        } else {
+          const scoped = getScopedAccounts();
+          scoped.forEach((a, i) => {
+            labels.push(a.name);
+            data.push(convertAmount(calculateAccountBalance(a.id), a.currencyId, baseCur.id));
+            colors.push(a.color || CHART_PALETTE[i % CHART_PALETTE.length]);
+          });
+        }
+
+        if (ownersChart) { ownersChart.destroy(); ownersChart = null; }
+        if (labels.length === 0) {
+          els.ownersEmptyState.classList.remove('hidden');
+          return;
+        }
+        els.ownersEmptyState.classList.add('hidden');
+
+        ownersChart = new Chart(document.getElementById('ownersBarChart').getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: `総資産 (${baseCur.code})`,
+              data,
+              backgroundColor: colors,
+              borderRadius: 8,
+              maxBarThickness: 48
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${formatMoney(ctx.parsed.y, baseCur.id)}`
+                }
+              }
+            },
+            scales: {
+              y: {
+                grid: { color: '#f1f5f9' },
+                ticks: { callback: (v) => formatMoney(v, baseCur.id) }
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      /** 2. 今月の支出内訳ドーナツチャート */
       function renderDonutChart() {
         const baseCur = getBaseCurrency();
         const monthPrefix = getCurrentMonthPrefix();
+        const scopedAccountIds = new Set(getScopedAccounts().map(a => a.id));
         const totals = {};
 
         for (const tx of state.transactions) {
-          if (tx.type === 'expense' && tx.date && tx.date.startsWith(monthPrefix)) {
-            const acc = getAccountById(tx.accountId);
-            const curId = acc ? acc.currencyId : baseCur.id;
+          if (!tx.date || !tx.date.startsWith(monthPrefix)) continue;
+          const fromAcc = getAccountById(tx.accountId);
+          if (!fromAcc) continue;
+          const fromInScope = scopedAccountIds.has(tx.accountId);
+          const toInScope = tx.toAccountId ? scopedAccountIds.has(tx.toAccountId) : false;
+
+          if (tx.type === 'expense' && fromInScope) {
             const cat = tx.category || 'その他';
-            totals[cat] = (totals[cat] || 0) + convertAmount(tx.amount, curId, baseCur.id);
+            totals[cat] = (totals[cat] || 0) + convertAmount(tx.amount, fromAcc.currencyId, baseCur.id);
+          } else if (tx.type === 'transfer' && fromInScope && !toInScope) {
+            totals['他者への送金'] = (totals['他者への送金'] || 0) + convertAmount(tx.amount, fromAcc.currencyId, baseCur.id);
           }
         }
 
@@ -1338,18 +1655,20 @@
             plugins: {
               legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } },
               tooltip: {
-                callbacks: {
-                  label: (ctx) => ` ${ctx.label}: ${formatMoney(ctx.parsed, baseCur.id)}`
-                }
+                callbacks: { label: (ctx) => ` ${ctx.label}: ${formatMoney(ctx.parsed, baseCur.id)}` }
               }
             }
           }
         });
       }
 
+      /** 3. 総残高推移折れ線グラフ */
       function renderLineChart() {
         const baseCur = getBaseCurrency();
-        const initialTotal = state.accounts.reduce(
+        const scopedAccounts = getScopedAccounts();
+        const scopedIds = new Set(scopedAccounts.map(a => a.id));
+
+        const initialTotal = scopedAccounts.reduce(
           (sum, a) => sum + convertAmount(a.initialBalance, a.currencyId, baseCur.id), 0
         );
 
@@ -1357,22 +1676,25 @@
         for (const tx of state.transactions) {
           if (!tx.date) continue;
           const fromAcc = getAccountById(tx.accountId);
-          const fromCurId = fromAcc ? fromAcc.currencyId : baseCur.id;
-          if (tx.type === 'income') {
-            dailyDelta[tx.date] = (dailyDelta[tx.date] || 0) + convertAmount(tx.amount, fromCurId, baseCur.id);
-          } else if (tx.type === 'expense') {
-            dailyDelta[tx.date] = (dailyDelta[tx.date] || 0) - convertAmount(tx.amount, fromCurId, baseCur.id);
+          const toAcc = tx.toAccountId ? getAccountById(tx.toAccountId) : null;
+          const fromIn = scopedIds.has(tx.accountId);
+          const toIn = tx.toAccountId ? scopedIds.has(tx.toAccountId) : false;
+
+          let delta = 0;
+          if (tx.type === 'income' && fromIn && fromAcc) {
+            delta += convertAmount(tx.amount, fromAcc.currencyId, baseCur.id);
+          } else if (tx.type === 'expense' && fromIn && fromAcc) {
+            delta -= convertAmount(tx.amount, fromAcc.currencyId, baseCur.id);
           } else if (tx.type === 'transfer') {
-            // 異通貨両替で手動レート差益・手数料が発生した場合も反映
-            const toAcc = getAccountById(tx.toAccountId);
-            const toCurId = toAcc ? toAcc.currencyId : fromCurId;
-            const outBase = convertAmount(tx.amount, fromCurId, baseCur.id);
-            const inAmt = tx.toAmount !== undefined && tx.toAmount !== null ? tx.toAmount : tx.amount;
-            const inBase = convertAmount(inAmt, toCurId, baseCur.id);
-            const diff = inBase - outBase;
-            if (Math.abs(diff) > 0.001) {
-              dailyDelta[tx.date] = (dailyDelta[tx.date] || 0) + diff;
+            if (fromIn && fromAcc) delta -= convertAmount(tx.amount, fromAcc.currencyId, baseCur.id);
+            if (toIn && toAcc) {
+              const recv = tx.toAmount !== undefined && tx.toAmount !== null ? tx.toAmount : tx.amount;
+              delta += convertAmount(recv, toAcc.currencyId, baseCur.id);
             }
+          }
+
+          if (Math.abs(delta) > 0.0001) {
+            dailyDelta[tx.date] = (dailyDelta[tx.date] || 0) + delta;
           }
         }
 
@@ -1401,7 +1723,7 @@
           data: {
             labels,
             datasets: [{
-              label: '総資産',
+              label: '総残高',
               data: points,
               borderColor: '#0f172a',
               backgroundColor: 'rgba(15, 23, 42, 0.08)',
@@ -1419,7 +1741,7 @@
             plugins: {
               legend: { display: false },
               tooltip: {
-                callbacks: { label: (ctx) => ` 総資産: ${formatMoney(ctx.parsed.y, baseCur.id)}` }
+                callbacks: { label: (ctx) => ` 総残高: ${formatMoney(ctx.parsed.y, baseCur.id)}` }
               }
             },
             scales: {
@@ -1433,57 +1755,93 @@
         });
       }
 
-      function renderCurrencyPieChart() {
+      // --- 人物管理モーダル ---
+
+      function renderOwnerList() {
         const baseCur = getBaseCurrency();
-        const byCurBase = {};
+        els.ownerList.innerHTML = '';
 
-        for (const acc of state.accounts) {
-          const bal = calculateAccountBalance(acc.id);
-          const valInBase = convertAmount(bal, acc.currencyId, baseCur.id);
-          if (valInBase > 0) {
-            byCurBase[acc.currencyId] = (byCurBase[acc.currencyId] || 0) + valInBase;
-          }
-        }
+        state.owners.forEach(owner => {
+          const accCount = state.accounts.filter(a => a.ownerId === owner.id).length;
+          const total = calculateOwnerTotalInBase(owner.id);
 
-        const curIds = Object.keys(byCurBase);
-        const labels = curIds.map(id => {
-          const c = getCurrencyById(id);
-          return `${c.name} (${c.code})`;
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200';
+          item.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg text-white shrink-0" style="background-color: ${escapeHtml(owner.color || '#4f46e5')}">
+                ${escapeHtml(owner.emoji || '👤')}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(owner.name)}</span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${accCount}口座</span>
+                </div>
+                <div class="text-xs text-slate-500 truncate">
+                  ${owner.role ? escapeHtml(owner.role) + ' ・ ' : ''}総資産 ${formatMoney(total, baseCur.id)}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-owner="${owner.id}" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">編集</button>
+              ${state.owners.length > 1 ? `<button type="button" data-delete-owner="${owner.id}" class="px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">削除</button>` : ''}
+            </div>
+          `;
+          els.ownerList.appendChild(item);
         });
-        const data = curIds.map(id => byCurBase[id]);
 
-        if (currencyChart) { currencyChart.destroy(); currencyChart = null; }
-        if (curIds.length === 0) {
-          els.currencyEmptyState.classList.remove('hidden');
-          return;
-        }
-        els.currencyEmptyState.classList.add('hidden');
+        els.ownerList.querySelectorAll('[data-edit-owner]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const o = getOwnerById(btn.getAttribute('data-edit-owner'));
+            els.ownerEditId.value = o.id;
+            els.ownerEmoji.value = o.emoji || '👤';
+            els.ownerName.value = o.name;
+            els.ownerRole.value = o.role || '';
+            selectedOwnerColor = o.color || '#4f46e5';
+            updateOwnerColorDots();
+            els.ownerFormTitle.textContent = `「${o.name}」を編集`;
+            els.btnSaveOwner.textContent = '変更を保存';
+            els.btnCancelOwnerEdit.classList.remove('hidden');
+          });
+        });
 
-        currencyChart = new Chart(document.getElementById('currencyPieChart').getContext('2d'), {
-          type: 'doughnut',
-          data: {
-            labels,
-            datasets: [{
-              data,
-              backgroundColor: curIds.map((_, i) => CHART_PALETTE[(i + 2) % CHART_PALETTE.length]),
-              borderWidth: 2,
-              borderColor: '#ffffff'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: {
-              legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => ` ${ctx.label}: ${formatMoney(ctx.parsed, baseCur.id)}`
-                }
-              }
+        els.ownerList.querySelectorAll('[data-delete-owner]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-owner');
+            const target = getOwnerById(id);
+            const accCount = state.accounts.filter(a => a.ownerId === id).length;
+            if (accCount > 0) {
+              showToast(`「${target.name}」に紐づく口座が${accCount}件あるため削除できません。先に口座を削除または所有者変更してください。`, 'error');
+              return;
             }
-          }
+            state.owners = state.owners.filter(o => o.id !== id);
+            if (state.selectedOwnerId === id) state.selectedOwnerId = 'all';
+            saveState();
+            renderAll();
+            showToast(`「${target.name}」を削除しました`);
+          });
         });
+      }
+
+      function updateOwnerColorDots() {
+        els.ownerColorDots.forEach(d => {
+          const active = d.getAttribute('data-owner-color') === selectedOwnerColor;
+          d.classList.toggle('ring-2', active);
+          d.classList.toggle('ring-offset-2', active);
+          d.classList.toggle('ring-slate-900', active);
+        });
+      }
+
+      function resetOwnerForm() {
+        els.ownerEditId.value = '';
+        els.ownerEmoji.value = '👤';
+        els.ownerName.value = '';
+        els.ownerRole.value = '';
+        selectedOwnerColor = '#4f46e5';
+        updateOwnerColorDots();
+        els.ownerFormTitle.textContent = '新しい人物・組織を追加';
+        els.btnSaveOwner.textContent = '人物を追加する';
+        els.btnCancelOwnerEdit.classList.add('hidden');
       }
 
       // --- 通貨管理モーダル ---
@@ -1502,7 +1860,7 @@
           item.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200';
           item.innerHTML = `
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-slate-900 text-white">${escapeHtml(cur.code)}</span>
                 <span class="text-sm font-bold text-slate-900">${escapeHtml(cur.name)}</span>
                 <span class="text-xs text-slate-500">(${escapeHtml(cur.symbol)} / ${cur.position === 'prefix' ? '前置き' : '後置き'})</span>
@@ -1569,6 +1927,7 @@
           if (!acc) return;
           els.accountModalTitle.textContent = '口座を編集';
           els.accEditId.value = acc.id;
+          els.accOwner.value = acc.ownerId;
           els.accName.value = acc.name;
           els.accCurrency.value = acc.currencyId;
           els.accInitialBalance.value = acc.initialBalance;
@@ -1577,6 +1936,7 @@
         } else {
           els.accountModalTitle.textContent = '新しい口座を追加';
           els.accEditId.value = '';
+          els.accOwner.value = state.selectedOwnerId !== 'all' ? state.selectedOwnerId : state.owners[0].id;
           els.accName.value = '';
           els.accCurrency.value = state.baseCurrencyId;
           els.accInitialBalance.value = '0';
@@ -1584,9 +1944,10 @@
           selectedAccountColor = '#10b981';
         }
         els.colorDots.forEach(d => {
-          d.classList.toggle('ring-2', d.getAttribute('data-color') === selectedAccountColor);
-          d.classList.toggle('ring-offset-2', d.getAttribute('data-color') === selectedAccountColor);
-          d.classList.toggle('ring-slate-900', d.getAttribute('data-color') === selectedAccountColor);
+          const active = d.getAttribute('data-color') === selectedAccountColor;
+          d.classList.toggle('ring-2', active);
+          d.classList.toggle('ring-offset-2', active);
+          d.classList.toggle('ring-slate-900', active);
         });
         els.accountModal.classList.remove('hidden');
         setTimeout(() => els.accName.focus(), 50);
@@ -1603,6 +1964,12 @@
 
         state = {
           baseCurrencyId: 'cur_g',
+          selectedOwnerId: 'all',
+          owners: [
+            { id: 'o_allen', name: '冒険者アレン', role: '剣士・主人公', emoji: '⚔️', color: '#4f46e5' },
+            { id: 'o_rina', name: '商人のリナ', role: '行商人・道具屋', emoji: '💰', color: '#10b981' },
+            { id: 'o_guild', name: '冒険者ギルド', role: '王都本部・組織', emoji: '🏰', color: '#f59e0b' }
+          ],
           currencies: [
             { id: 'cur_g', code: 'G', name: '金貨', symbol: 'G', position: 'suffix', decimals: 0, rate: 100 },
             { id: 'cur_s', code: 'S', name: '銀貨', symbol: 'S', position: 'suffix', decimals: 0, rate: 10 },
@@ -1610,18 +1977,20 @@
             { id: 'cur_m', code: 'MS', name: '魔石', symbol: '魔石', position: 'suffix', decimals: 0, rate: 500 }
           ],
           accounts: [
-            { id: 'f_1', name: 'パーティ共有金貨袋', currencyId: 'cur_g', initialBalance: 120, color: '#f59e0b', note: '遠征資金' },
-            { id: 'f_2', name: '宿・食事用小銭入れ', currencyId: 'cur_s', initialBalance: 85, color: '#3b82f6', note: '日常の支払い' },
-            { id: 'f_3', name: '銅貨ポーチ', currencyId: 'cur_c', initialBalance: 240, color: '#10b981', note: '露店・チップ用' },
-            { id: 'f_4', name: '魔法使いの魔石庫', currencyId: 'cur_m', initialBalance: 4, color: '#8b5cf6', note: '高価値触媒' }
+            { id: 'fa_1', ownerId: 'o_allen', name: '革袋（金貨）', currencyId: 'cur_g', initialBalance: 60, color: '#4f46e5', note: '遠征用' },
+            { id: 'fa_2', ownerId: 'o_allen', name: '小銭入れ（銀貨）', currencyId: 'cur_s', initialBalance: 45, color: '#3b82f6', note: '宿・食事用' },
+            { id: 'fa_3', ownerId: 'o_rina', name: '店舗レジ（金貨）', currencyId: 'cur_g', initialBalance: 220, color: '#10b981', note: '運転資金' },
+            { id: 'fa_4', ownerId: 'o_rina', name: '魔石金庫', currencyId: 'cur_m', initialBalance: 5, color: '#8b5cf6', note: '高価値在庫' },
+            { id: 'fa_5', ownerId: 'o_guild', name: 'ギルド大金庫', currencyId: 'cur_g', initialBalance: 1500, color: '#f59e0b', note: '報酬支払用' },
+            { id: 'fa_6', ownerId: 'o_guild', name: '窓口用銅貨箱', currencyId: 'cur_c', initialBalance: 800, color: '#64748b', note: '雑費' }
           ],
           transactions: [
-            { id: 'ft1', type: 'income', amount: 80, accountId: 'f_1', toAccountId: null, category: 'クエスト達成', date: d(2), memo: '星暦402年・森の魔獣討伐報酬', createdAt: t - 60000 },
-            { id: 'ft2', type: 'transfer', amount: 15, toAmount: 150, accountId: 'f_1', toAccountId: 'f_2', category: '両替', date: d(3), memo: '王都の両替商で銀貨へ崩す', createdAt: t - 50000 },
-            { id: 'ft3', type: 'expense', amount: 42, accountId: 'f_2', toAccountId: null, category: '宿・住居', date: d(4), memo: '白鳥亭 3泊分（食事付き）', createdAt: t - 40000 },
-            { id: 'ft4', type: 'expense', amount: 35, accountId: 'f_1', toAccountId: null, category: '装備・道具', date: d(6), memo: 'ミスリル短剣の修理・研ぎ', createdAt: t - 30000 },
-            { id: 'ft5', type: 'transfer', amount: 1, toAmount: 4.8, accountId: 'f_4', toAccountId: 'f_1', category: '両替', date: d(8), memo: '闇市で魔石を換金（手数料差し引き）', createdAt: t - 20000 },
-            { id: 'ft6', type: 'expense', amount: 85, accountId: 'f_3', toAccountId: null, category: '食費', date: getTodayStr(), memo: '市場で干し肉と薬草を購入', createdAt: t - 10000 }
+            { id: 'ft1', type: 'transfer', amount: 80, toAmount: 80, accountId: 'fa_5', toAccountId: 'fa_1', category: '人物間送金', date: d(2), memo: '星暦402年・森の魔獣討伐報酬の支払い', createdAt: t - 60000 },
+            { id: 'ft2', type: 'transfer', amount: 10, toAmount: 100, accountId: 'fa_1', toAccountId: 'fa_2', category: '両替', date: d(3), memo: '王都の両替商で銀貨に崩す', createdAt: t - 50000 },
+            { id: 'ft3', type: 'expense', amount: 35, accountId: 'fa_2', toAccountId: null, category: '宿・住居', date: d(4), memo: '白鳥亭 3泊分（食事付き）', createdAt: t - 40000 },
+            { id: 'ft4', type: 'transfer', amount: 45, toAmount: 45, accountId: 'fa_1', toAccountId: 'fa_3', category: '人物間送金', date: d(6), memo: 'リナの店でミスリル短剣を購入', createdAt: t - 30000 },
+            { id: 'ft5', type: 'transfer', amount: 1, toAmount: 4.8, accountId: 'fa_4', toAccountId: 'fa_3', category: '両替', date: d(8), memo: '魔石を換金（手数料差引）', createdAt: t - 20000 },
+            { id: 'ft6', type: 'income', amount: 120, accountId: 'fa_5', toAccountId: null, category: '報酬・給与', date: getTodayStr(), memo: '領主からの依頼前受金', createdAt: t - 10000 }
           ]
         };
         saveState();
@@ -1639,28 +2008,34 @@
 
         state = {
           baseCurrencyId: 'cur_jpy',
+          selectedOwnerId: 'all',
+          owners: [
+            { id: 'o_kaito', name: 'カイト', role: '主人公・フリーランス', emoji: '🚀', color: '#0ea5e9' },
+            { id: 'o_mio', name: '相棒ミオ', role: 'エンジニア・情報屋', emoji: '💻', color: '#8b5cf6' },
+            { id: 'o_ark', name: '組織アーク', role: '軌道ステーション運営', emoji: '🏢', color: '#0f172a' }
+          ],
           currencies: [
             { id: 'cur_jpy', code: 'JPY', name: '日本円', symbol: '¥', position: 'prefix', decimals: 0, rate: 1 },
             { id: 'cur_usd', code: 'USD', name: '米ドル', symbol: '$', position: 'prefix', decimals: 2, rate: 150 },
-            { id: 'cur_cr', code: 'Cr', name: '帝国クレジット', symbol: '₵', position: 'prefix', decimals: 0, rate: 20 }
+            { id: 'cur_cr', code: 'Cr', name: 'クレジット', symbol: '₵', position: 'prefix', decimals: 0, rate: 20 }
           ],
           accounts: [
-            { id: 's_1', name: '地球銀行（円）', currencyId: 'cur_jpy', initialBalance: 320000, color: '#10b981', note: '生活費' },
-            { id: 's_2', name: '外貨ウォレット（USD）', currencyId: 'cur_usd', initialBalance: 1200, color: '#3b82f6', note: '海外決済用' },
-            { id: 's_3', name: '軌道ステーション口座', currencyId: 'cur_cr', initialBalance: 15000, color: '#8b5cf6', note: '星間取引・電子通貨' }
+            { id: 'sa_1', ownerId: 'o_kaito', name: '地球銀行（円）', currencyId: 'cur_jpy', initialBalance: 280000, color: '#0ea5e9', note: '生活口座' },
+            { id: 'sa_2', ownerId: 'o_kaito', name: '軌道ウォレット', currencyId: 'cur_cr', initialBalance: 6000, color: '#3b82f6', note: '星間決済' },
+            { id: 'sa_3', ownerId: 'o_mio', name: '外貨口座（USD）', currencyId: 'cur_usd', initialBalance: 1800, color: '#8b5cf6', note: '機材購入用' },
+            { id: 'sa_4', ownerId: 'o_ark', name: '組織金庫（Cr）', currencyId: 'cur_cr', initialBalance: 85000, color: '#0f172a', note: '任務予算' }
           ],
           transactions: [
-            { id: 'st1', type: 'income', amount: 250000, accountId: 's_1', toAccountId: null, category: '報酬・給与', date: d(1), memo: '今月分給与', createdAt: t - 50000 },
-            { id: 'st2', type: 'transfer', amount: 50000, toAmount: 330, accountId: 's_1', toAccountId: 's_2', category: '両替', date: d(3), memo: 'USDへ両替（手数料込）', createdAt: t - 40000 },
-            { id: 'st3', type: 'expense', amount: 180, accountId: 's_2', toAccountId: null, category: '装備・道具', date: d(5), memo: 'クラウドサーバー利用料', createdAt: t - 30000 },
-            { id: 'st4', type: 'income', amount: 4500, accountId: 's_3', toAccountId: null, category: 'クエスト達成', date: d(7), memo: '第3コロニー輸送ミッション', createdAt: t - 20000 },
-            { id: 'st5', type: 'expense', amount: 1200, accountId: 's_3', toAccountId: null, category: '交通・移動', date: getTodayStr(), memo: 'シャトル燃料補給', createdAt: t - 10000 }
+            { id: 'st1', type: 'transfer', amount: 12000, toAmount: 12000, accountId: 'sa_4', toAccountId: 'sa_2', category: '人物間送金', date: d(2), memo: '第3コロニー輸送任務の報酬', createdAt: t - 50000 },
+            { id: 'st2', type: 'transfer', amount: 4000, toAmount: 530, accountId: 'sa_2', toAccountId: 'sa_3', category: '人物間送金', date: d(4), memo: 'ミオへハッキング機材費をUSD換算送金', createdAt: t - 40000 },
+            { id: 'st3', type: 'expense', amount: 42000, accountId: 'sa_1', toAccountId: null, category: '食費', date: d(6), memo: '地上滞在中の食費・日用品', createdAt: t - 30000 },
+            { id: 'st4', type: 'expense', amount: 240, accountId: 'sa_3', toAccountId: null, category: '装備・道具', date: getTodayStr(), memo: 'クラウドサーバー増設費', createdAt: t - 20000 }
           ]
         };
         saveState();
         renderAll();
         els.dataModal.classList.add('hidden');
-        showToast('SF・現代マルチ通貨サンプルを読み込みました');
+        showToast('現代・SFマルチ通貨サンプルを読み込みました');
       }
 
       // --- JSON / CSV エクスポート・インポート ---
@@ -1683,12 +2058,15 @@
         reader.onload = (e) => {
           try {
             const parsed = JSON.parse(e.target.result);
-            if (!Array.isArray(parsed.currencies) || !Array.isArray(parsed.accounts) || !Array.isArray(parsed.transactions)) {
+            if (!Array.isArray(parsed.owners) || !Array.isArray(parsed.currencies) || !Array.isArray(parsed.accounts)) {
               throw new Error('フォーマット不正');
             }
             state = parsed;
             if (!state.currencies.some(c => c.id === state.baseCurrencyId)) {
               state.baseCurrencyId = state.currencies[0].id;
+            }
+            if (state.selectedOwnerId !== 'all' && !state.owners.some(o => o.id === state.selectedOwnerId)) {
+              state.selectedOwnerId = 'all';
             }
             saveState();
             renderAll();
@@ -1706,23 +2084,27 @@
           showToast('出力する履歴がありません', 'info');
           return;
         }
-        const headers = ['日付', '種別', 'カテゴリ', '口座', '通貨', '金額', '振替先口座', '振替先通貨', '受取額', 'メモ'];
-        const typeMap = { expense: '支出', income: '収入', transfer: '振替・両替' };
+        const headers = ['日付', '種別', 'カテゴリ', '出金元人物', '出金元口座', '通貨', '金額', '入金先人物', '入金先口座', '入金先通貨', '受取額', 'メモ'];
+        const typeMap = { expense: '支出', income: '収入', transfer: '振替・送金' };
 
         const rows = [...state.transactions]
           .sort((a, b) => b.date.localeCompare(a.date))
           .map(tx => {
             const fromAcc = getAccountById(tx.accountId);
             const toAcc = tx.toAccountId ? getAccountById(tx.toAccountId) : null;
+            const fromOwner = fromAcc ? getOwnerById(fromAcc.ownerId) : null;
+            const toOwner = toAcc ? getOwnerById(toAcc.ownerId) : null;
             const fromCur = fromAcc ? getCurrencyById(fromAcc.currencyId) : getBaseCurrency();
             const toCur = toAcc ? getCurrencyById(toAcc.currencyId) : null;
             return [
               tx.date,
               typeMap[tx.type] || tx.type,
-              tx.type === 'transfer' ? '振替・両替' : (tx.category || ''),
+              tx.type === 'transfer' ? (fromOwner && toOwner && fromOwner.id !== toOwner.id ? '人物間送金' : '振替・両替') : (tx.category || ''),
+              fromOwner ? fromOwner.name : '',
               fromAcc ? fromAcc.name : '',
               fromCur.code,
               tx.amount,
+              toOwner ? toOwner.name : '',
               toAcc ? toAcc.name : '',
               toCur ? toCur.code : '',
               tx.type === 'transfer' ? (tx.toAmount ?? tx.amount) : '',
@@ -1762,7 +2144,7 @@
           tab.addEventListener('click', () => updateFormMode(tab.getAttribute('data-tx-type')));
         });
 
-        // 口座変更・金額変更による両替再計算
+        // 口座・金額変更
         els.txAccount.addEventListener('change', () => { isManualToAmount = false; updateFormCurrencyUI(); });
         els.txToAccount.addEventListener('change', () => { isManualToAmount = false; updateFormCurrencyUI(); });
         els.txAmount.addEventListener('input', () => {
@@ -1808,11 +2190,11 @@
 
           if (currentTxType === 'transfer') {
             if (state.accounts.length < 2) {
-              showToast('振替には2つ以上の口座が必要です', 'error');
+              showToast('振替・送金には2つ以上の口座が必要です', 'error');
               return;
             }
             if (accountId === toAccountId) {
-              showToast('振替元と振替先には異なる口座を選んでください', 'error');
+              showToast('出金元と入金先には異なる口座を選んでください', 'error');
               return;
             }
             const fromAcc = getAccountById(accountId);
@@ -1835,7 +2217,7 @@
             toAmount,
             accountId,
             toAccountId,
-            category: currentTxType === 'transfer' ? '振替・両替' : (els.txCategory.value.trim() || 'その他'),
+            category: currentTxType === 'transfer' ? '振替・送金' : (els.txCategory.value.trim() || 'その他'),
             date: els.txDate.value || getTodayStr(),
             memo: els.txMemo.value.trim(),
             createdAt: Date.now()
@@ -1861,18 +2243,56 @@
                 ? 'chart-tab px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition'
                 : 'chart-tab px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
             });
+            els.ownersContainer.classList.toggle('hidden', target !== 'owners');
             els.donutContainer.classList.toggle('hidden', target !== 'donut');
             els.lineContainer.classList.toggle('hidden', target !== 'line');
-            els.currencyContainer.classList.toggle('hidden', target !== 'currency');
             renderCharts();
           });
         });
 
-        // フィルタ
+        // 履歴フィルタ
+        els.filterOwner.addEventListener('change', renderTransactions);
         els.filterAccount.addEventListener('change', renderTransactions);
-        els.filterCurrency.addEventListener('change', renderTransactions);
         els.filterType.addEventListener('change', renderTransactions);
         els.filterKeyword.addEventListener('input', renderTransactions);
+
+        // 人物モーダル
+        els.btnOpenOwnerModal.addEventListener('click', () => {
+          resetOwnerForm();
+          renderOwnerList();
+          els.ownerModal.classList.remove('hidden');
+        });
+        els.btnCloseOwnerModal.addEventListener('click', () => els.ownerModal.classList.add('hidden'));
+        els.btnCancelOwnerEdit.addEventListener('click', resetOwnerForm);
+        els.ownerColorDots.forEach(dot => {
+          dot.addEventListener('click', () => {
+            selectedOwnerColor = dot.getAttribute('data-owner-color');
+            updateOwnerColorDots();
+          });
+        });
+        els.ownerForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = els.ownerName.value.trim();
+          if (!name) return;
+          const editId = els.ownerEditId.value;
+          const payload = {
+            name,
+            role: els.ownerRole.value.trim(),
+            emoji: els.ownerEmoji.value.trim() || '👤',
+            color: selectedOwnerColor
+          };
+          if (editId) {
+            const idx = state.owners.findIndex(o => o.id === editId);
+            if (idx !== -1) state.owners[idx] = { ...state.owners[idx], ...payload };
+            showToast(`「${name}」を更新しました`);
+          } else {
+            state.owners.push({ id: generateId('own'), ...payload });
+            showToast(`「${name}」を追加しました`);
+          }
+          saveState();
+          resetOwnerForm();
+          renderAll();
+        });
 
         // 通貨モーダル
         els.btnOpenCurrencyModal.addEventListener('click', () => {
@@ -1882,7 +2302,6 @@
         });
         els.btnCloseCurrencyModal.addEventListener('click', () => els.currencyModal.classList.add('hidden'));
         els.btnCancelCurrencyEdit.addEventListener('click', resetCurrencyForm);
-
         els.currencyForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const baseCur = getBaseCurrency();
@@ -1900,7 +2319,6 @@
             decimals: Number(els.currDecimals.value) || 0,
             rate: editId === baseCur.id ? baseCur.rate : relRate * baseCur.rate
           };
-
           if (editId) {
             const idx = state.currencies.findIndex(c => c.id === editId);
             if (idx !== -1) state.currencies[idx] = { ...state.currencies[idx], ...payload };
@@ -1909,7 +2327,6 @@
             state.currencies.push({ id: generateId('cur'), ...payload });
             showToast(`通貨「${payload.name}」を追加しました`);
           }
-
           saveState();
           resetCurrencyForm();
           renderAll();
@@ -1920,7 +2337,6 @@
         const closeAccModal = () => els.accountModal.classList.add('hidden');
         els.btnCloseAccountModal.addEventListener('click', closeAccModal);
         els.btnCancelAccountModal.addEventListener('click', closeAccModal);
-
         els.colorDots.forEach(dot => {
           dot.addEventListener('click', () => {
             selectedAccountColor = dot.getAttribute('data-color');
@@ -1928,20 +2344,19 @@
             dot.classList.add('ring-2', 'ring-offset-2', 'ring-slate-900');
           });
         });
-
         els.accountForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const name = els.accName.value.trim();
           if (!name) return;
           const editId = els.accEditId.value;
           const payload = {
+            ownerId: els.accOwner.value,
             name,
             currencyId: els.accCurrency.value,
             initialBalance: Number(els.accInitialBalance.value) || 0,
             note: els.accNote.value.trim(),
             color: selectedAccountColor
           };
-
           if (editId) {
             const idx = state.accounts.findIndex(a => a.id === editId);
             if (idx !== -1) state.accounts[idx] = { ...state.accounts[idx], ...payload };
@@ -1959,10 +2374,10 @@
         els.btnOpenDataModal.addEventListener('click', () => els.dataModal.classList.remove('hidden'));
         els.btnCloseDataModal.addEventListener('click', () => els.dataModal.classList.add('hidden'));
         els.btnSampleFantasy.addEventListener('click', () => {
-          showConfirm('ファンタジー世界サンプル読込', '現在のデータを上書きして、金貨・銀貨・銅貨・魔石のサンプルを読み込みますか？', loadFantasySample, '読み込む', false);
+          showConfirm('ファンタジー世界サンプル読込', '現在のデータを上書きして、アレン・リナ・冒険者ギルドの3者と架空通貨サンプルを読み込みますか？', loadFantasySample, '読み込む', false);
         });
         els.btnSampleScifi.addEventListener('click', () => {
-          showConfirm('SF・現代マルチ通貨サンプル読込', '現在のデータを上書きして、JPY・USD・帝国クレジットのサンプルを読み込みますか？', loadScifiSample, '読み込む', false);
+          showConfirm('現代・SFマルチ通貨サンプル読込', '現在のデータを上書きして、カイト・ミオ・組織アークの3者とマルチ通貨サンプルを読み込みますか？', loadScifiSample, '読み込む', false);
         });
         els.btnExportJson.addEventListener('click', exportJson);
         els.inputImportJson.addEventListener('change', (e) => {
@@ -1973,7 +2388,7 @@
         });
         els.btnExportCsv.addEventListener('click', exportCsv);
         els.btnResetAll.addEventListener('click', () => {
-          showConfirm('全データリセット', 'すべての通貨・口座・履歴を初期状態に戻します。よろしいですか？', () => {
+          showConfirm('全データリセット', 'すべての人物・通貨・口座・履歴を初期状態に戻します。よろしいですか？', () => {
             state = createInitialState();
             saveState();
             renderAll();
